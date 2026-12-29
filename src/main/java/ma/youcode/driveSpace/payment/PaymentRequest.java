@@ -13,13 +13,12 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class PaymentRequest {
+public class    PaymentRequest {
 
     @NotNull(message = "Reservation id is required")
     @Positive(message = "Reservation id must be positive")
     private Long reservationId;
 
-    // removed montant because the users can't decide how much he should pay , the backend will handle this
 
     @NotNull(message = "Payment mode is required")
     private ModePaiement mode;

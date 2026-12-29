@@ -10,10 +10,11 @@ import org.springframework.data.repository.query.Param;
 
 import ma.youcode.driveSpace.entities.Reservation;
 
+// Exposes only the reservation queries needed by the payment feature.
 public interface PaymentReservationRepository extends Repository<Reservation, Long> {
 
     @Query("""
-        SELECT new ma.youcode.driveSpace.payment.PaymentReservationInfoDTO(
+        SELECT new payment.PaymentReservationInfoDTO(
             r.id,
             r.passenger.id,
             r.totalAmount,
@@ -27,7 +28,7 @@ public interface PaymentReservationRepository extends Repository<Reservation, Lo
     );
 
     @Query("""
-        SELECT new ma.youcode.driveSpace.payment.PaymentReservationInfoDTO(
+        SELECT new payment.PaymentReservationInfoDTO(
             r.id,
             r.passenger.id,
             r.totalAmount,

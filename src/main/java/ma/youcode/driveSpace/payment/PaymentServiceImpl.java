@@ -1,6 +1,7 @@
 package ma.youcode.driveSpace.payment;
 
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -50,6 +51,7 @@ public class PaymentServiceImpl implements PaymentService {
     payment.setMontant(reservation.totalAmount().setScale(2, RoundingMode.HALF_UP));
     payment.setStatut(StatutPayment.PAYE);
 
+    // Save the payment and return its response representation.
     Payment savedPayment = paymentRepository.save(payment);
     log.info("Payment completed for reservation {}", reservation.id());
     return paymentMapper.toResponse(savedPayment);
@@ -60,6 +62,7 @@ public class PaymentServiceImpl implements PaymentService {
   public PaymentResponse findByIdForPassenger(Long paymentId, Long passengerId) {
     Payment payment = paymentRepository.findById(paymentId)
         .orElseThrow(() -> new ResourceNotFoundException("Payment " + paymentId + " not found"));
+
 
     PaymentReservationInfoDTO reservation = paymentReservationRepository
         .findPaymentInfoById(payment.getReservationId())
@@ -109,9 +112,16 @@ public class PaymentServiceImpl implements PaymentService {
       throw new BusinessRuleException("Only paid payments for cancelled reservations can be refunded");
     }
 
+    if(payment.getDate().plusHours(24).isBefore(LocalDateTime.now())){
+      throw new BusinessRuleException("Payments can only be refunded within 24 hours");
+    }
+
     payment.setStatut(StatutPayment.REMBOURSE);
     Payment refundedPayment = paymentRepository.save(payment);
     log.info("Payment {} refunded successfully", paymentId);
     return paymentMapper.toResponse(refundedPayment);
   }
+
+
+
 }

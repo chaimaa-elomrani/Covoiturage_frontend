@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -190,6 +191,24 @@ class PaymentServiceImplTest {
 
     assertThat(payment.getStatut()).isEqualTo(StatutPayment.REMBOURSE);
     assertThat(result).isSameAs(response);
+  }
+
+  @Test
+  void shouldRejectRefundMoreThan24HoursAfterPayment() {
+    Payment payment = new Payment();
+    payment.setReservationId(10L);
+    payment.setStatut(StatutPayment.PAYE);
+    payment.setDate(LocalDateTime.now().minusHours(25));
+
+    when(paymentRepository.findById(1L)).thenReturn(Optional.of(payment));
+    when(paymentReservationRepository.findPaymentInfoById(10L))
+        .thenReturn(Optional.of(reservation(10L, 1L, ReservationStatus.ANNULEE)));
+
+    assertThatThrownBy(() -> paymentService.refund(1L, 1L))
+        .isInstanceOf(BusinessRuleException.class)
+        .hasMessage("Payments can only be refunded within 24 hours");
+
+    verify(paymentRepository, never()).save(any());
   }
 
   @Test
